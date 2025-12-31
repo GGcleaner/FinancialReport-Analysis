@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.a11.mapper.FinancialAnalysisTasksMapper">
+    <update id="updateById" parameterType="com.a11.entity.FinancialAnalysis">
+        UPDATE financial_analysis
+        SET
+            user_id = #{userId},
+            company_id = #{companyId},
+            analysis_name = #{analysisName},
+            create_time = #{createTime},
+            end_time = #{endTime},
+            status = #{status},
+            financial_report_id = #{financialReportId}
+        WHERE id = #{id}
+
+    </update>
+
+</mapper>

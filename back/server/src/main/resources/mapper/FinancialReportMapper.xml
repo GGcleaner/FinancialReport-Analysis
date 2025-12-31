@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.a11.mapper.FinancialReportMapper">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        insert into financial_report_user (company_id, report_year, report_time, profitability, risk_warning, valuation, growth_efficiency, cash_flow)
+        values (#{companyId}, #{reportYear}, #{reportTime}, #{profitability}, #{riskWarning}, #{valuation}, #{growthEfficiency}, #{cashFlow})
+    </insert>
+    <update id="updateById" parameterType="com.a11.entity.FinancialReport">
+        UPDATE financial_report_user
+        SET
+            company_id = #{companyId},
+            report_time = #{reportTime},
+            report_year = #{reportYear},
+            balance_sheet = #{balanceSheet},
+            income_statement = #{incomeStatement},
+            cash_flow = #{cashFlow},
+            profitability = #{profitability},
+            risk_warning = #{riskWarning},
+            growth_efficiency = #{growthEfficiency},
+            valuation = #{valuation}
+        WHERE id = #{id}
+    </update>
+
+    <select id="getFinancialReportByCompanyId" resultType="com.a11.entity.FinancialReport" >
+        select * from financial_report
+        <where>
+            <if test="companyId != null">
+                and company_id = #{companyId}
+            </if>
+            <if test="reportYear!= null">
+                and report_year = #{reportYear}
+            </if>
+            <if test="reportTimeStr != null">
+                and report_time = #{reportTimeStr}
+            </if>
+        </where>
+    </select>
+    <select id="selectMaxMetricsByCompanyIds" resultType="com.a11.vo.IndustryMaxVO" parameterType="map">
+        SELECT
+        MAX(IFNULL(CAST(JSON_EXTRACT(profitability, '$.data."毛利率"') AS DECIMAL(20,12)),0)) AS maxGrossProfitMargin,
+        MAX(IFNULL(CAST(JSON_EXTRACT(profitability, '$.data."净利润率"') AS DECIMAL(20,12)),0)) AS maxNetProfitMargin,
+        MAX(IFNULL(CAST(JSON_EXTRACT(risk_warning, '$.data."资产负债率"[0]') AS DECIMAL(20,12)),0)) AS maxDebtToAssetRatio,
+        MAX(IFNULL(CAST(JSON_EXTRACT(valuation, '$.data."权益乘数"') AS DECIMAL(20,12)),0)) AS maxEquityMultiplier,
+        MAX(IFNULL(CAST(JSON_EXTRACT(risk_warning, '$.data."应收账款周转率"[0]') AS DECIMAL(20,12)),0)) AS maxAccountsReceivableTurnover,
+        MAX(IFNULL(CAST(JSON_EXTRACT(risk_warning, '$.data."存货周转率"[0]') AS DECIMAL(20,12)),0)) AS maxInventoryTurnover,
+        MAX(IFNULL(CAST(JSON_EXTRACT(growth_efficiency, '$.data."营业收入增长率"') AS DECIMAL(20,12)),0)) AS maxOperatingIncomeGrowthRate,
+        MAX(IFNULL(CAST(JSON_EXTRACT(growth_efficiency, '$.data."净利润增长率"') AS DECIMAL(20,12)),0)) AS maxNetProfitGrowthRate,
+        MAX(IFNULL(CAST(JSON_EXTRACT(valuation, '$.data."每股净资产"') AS DECIMAL(20,12)),0)) AS maxNetAssetPerShare,
+        MAX(IFNULL(CAST(JSON_EXTRACT(valuation, '$.data."每股经营现金流"') AS DECIMAL(20,12)),0)) AS maxOperatingCashFlowPerShare
+        FROM financial_report
+        WHERE company_id IN
+        <foreach collection="companyIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND report_year = #{reportYear}
+        AND report_time = #{reportTime}
+    </select>
+    <select id="selectAvgMetricsByCompanyIds" resultType="com.a11.vo.IndustryAvgVO" parameterType="map">
+        SELECT
+        AVG(IFNULL(CAST(JSON_EXTRACT(profitability, '$.data."毛利率"') AS DECIMAL(20,12)),0)) AS avgGrossProfitMargin,
+        AVG(IFNULL(CAST(JSON_EXTRACT(profitability, '$.data."净利润率"') AS DECIMAL(20,12)),0)) AS avgNetProfitMargin,
+        AVG(IFNULL(CAST(JSON_EXTRACT(risk_warning, '$.data."资产负债率"[0]') AS DECIMAL(20,12)),0)) AS avgDebtToAssetRatio,
+        AVG(IFNULL(CAST(JSON_EXTRACT(valuation, '$.data."权益乘数"') AS DECIMAL(20,12)),0)) AS avgEquityMultiplier,
+        AVG(IFNULL(CAST(JSON_EXTRACT(risk_warning, '$.data."应收账款周转率"[0]') AS DECIMAL(20,12)),0)) AS avgAccountsReceivableTurnover,
+        AVG(IFNULL(CAST(JSON_EXTRACT(risk_warning, '$.data."存货周转率"[0]') AS DECIMAL(20,12)),0)) AS avgInventoryTurnover,
+        AVG(IFNULL(CAST(JSON_EXTRACT(growth_efficiency, '$.data."营业收入增长率"') AS DECIMAL(20,12)),0)) AS avgOperatingIncomeGrowthRate,
+        AVG(IFNULL(CAST(JSON_EXTRACT(growth_efficiency, '$.data."净利润增长率"') AS DECIMAL(20,12)),0)) AS avgNetProfitGrowthRate,
+        AVG(IFNULL(CAST(JSON_EXTRACT(valuation, '$.data."每股净资产"') AS DECIMAL(20,12)),0)) AS avgNetAssetPerShare,
+        AVG(IFNULL(CAST(JSON_EXTRACT(valuation, '$.data."每股经营现金流"') AS DECIMAL(20,12)),0)) AS avgOperatingCashFlowPerShare
+        FROM financial_report
+        WHERE company_id IN
+        <foreach collection="companyIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND report_year = #{reportYear}
+        AND report_time = #{reportTime}
+    </select>
+    <select id="getIndicators" resultType="com.a11.vo.IndustryVO" parameterType="map">
+        SELECT
+            CAST(JSON_EXTRACT(profitability, '$.data."毛利率"') AS DECIMAL(20,12)) AS grossProfitMargin,
+            CAST(JSON_EXTRACT(profitability, '$.data."净利润率"') AS DECIMAL(20,12)) AS netProfitMargin,
+            CAST(JSON_EXTRACT(risk_warning, '$.data."资产负债率"[0]') AS DECIMAL(20,12)) AS debtToAssetRatio,
+            CAST(JSON_EXTRACT(valuation, '$.data."权益乘数"') AS DECIMAL(20,12)) AS equityMultiplier,
+            CAST(JSON_EXTRACT(risk_warning, '$.data."应收账款周转率"[0]') AS DECIMAL(20,12)) AS accountsReceivableTurnover,
+            CAST(JSON_EXTRACT(risk_warning, '$.data."存货周转率"[0]') AS DECIMAL(20,12)) AS inventoryTurnover,
+            CAST(JSON_EXTRACT(growth_efficiency, '$.data."营业收入增长率"') AS DECIMAL(20,12)) AS operatingIncomeGrowthRate,
+            CAST(JSON_EXTRACT(growth_efficiency, '$.data."净利润增长率"') AS DECIMAL(20,12)) AS netProfitGrowthRate,
+            CAST(JSON_EXTRACT(valuation, '$.data."每股净资产"') AS DECIMAL(20,12)) AS netAssetPerShare,
+            CAST(JSON_EXTRACT(valuation, '$.data."每股经营现金流"') AS DECIMAL(20,12)) AS operatingCashFlowPerShare
+        FROM financial_report
+        WHERE company_id = #{companyId}
+          AND report_year = #{reportYear}
+          AND report_time = #{reportTime}
+    </select>
+    <select id="getUploadIndustryIndicators" resultType="com.a11.vo.IndustryVO">
+        SELECT
+            CAST(JSON_EXTRACT(profitability, '$.data."毛利率"') AS DECIMAL(20,12)) AS grossProfitMargin,
+            CAST(JSON_EXTRACT(profitability, '$.data."净利润率"') AS DECIMAL(20,12)) AS netProfitMargin,
+            CAST(JSON_EXTRACT(risk_warning, '$.data."资产负债率"[0]') AS DECIMAL(20,12)) AS debtToAssetRatio,
+            CAST(JSON_EXTRACT(valuation, '$.data."权益乘数"') AS DECIMAL(20,12)) AS equityMultiplier,
+            CAST(JSON_EXTRACT(risk_warning, '$.data."应收账款周转率"[0]') AS DECIMAL(20,12)) AS accountsReceivableTurnover,
+            CAST(JSON_EXTRACT(risk_warning, '$.data."存货周转率"[0]') AS DECIMAL(20,12)) AS inventoryTurnover,
+            CAST(JSON_EXTRACT(growth_efficiency, '$.data."营业收入增长率"') AS DECIMAL(20,12)) AS operatingIncomeGrowthRate,
+            CAST(JSON_EXTRACT(growth_efficiency, '$.data."净利润增长率"') AS DECIMAL(20,12)) AS netProfitGrowthRate,
+            CAST(JSON_EXTRACT(valuation, '$.data."每股净资产"') AS DECIMAL(20,12)) AS netAssetPerShare,
+            CAST(JSON_EXTRACT(valuation, '$.data."每股经营现金流"') AS DECIMAL(20,12)) AS operatingCashFlowPerShare
+        FROM financial_report_user
+        WHERE id = #{financialReportId}
+    </select>
+
+
+</mapper>
