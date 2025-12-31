@@ -88,7 +88,7 @@ const CozeChatOriginal: React.FC<CozeChatOriginalProps> = ({ enabled = true }) =
             },
             auth: {
               type: 'token',
-              token: 'pat_GgaYpNekdPw95sNd2FlW74jbjmVmfCLTFwHN0b2JtbraHK4kLQnsqYi7aGwKu6Qm',
+              token: 'your_token',
               onRefreshToken: async () => 'token'
             },
             userInfo: {
